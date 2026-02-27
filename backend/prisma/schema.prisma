@@ -1,0 +1,137 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  user_id         String   @id @default(uuid()) @db.Uuid
+  username        String   @unique @db.VarChar(50)
+  email           String   @unique @db.VarChar(255)
+  hashed_password String
+  joined_at       DateTime @default(now())
+
+  wallet              Wallet?
+  nfts                Nft[]          @relation("CreatorNFTs")
+  shares              Share[]
+  auctions            Auction[]
+  buyouts             Buyout[]
+  transactions_sold   Transaction[]  @relation("SellerTransactions")
+  transactions_bought Transaction[]  @relation("BuyerTransactions")
+  shareListings       ShareListing[]
+}
+
+model Wallet {
+  wallet_id  String   @id @default(uuid()) @db.Uuid
+  user_id    String   @unique @db.Uuid
+  balance    Decimal  @default(0)
+  created_at DateTime @default(now())
+
+  user User @relation(fields: [user_id], references: [user_id], onDelete: Cascade)
+}
+
+model Nft {
+  nft_id            String   @id @default(uuid()) @db.Uuid
+  creator_id        String?  @db.Uuid
+  name              String
+  description       String?
+  media_url         String?
+  total_shares      Int      @default(1)
+  is_fractionalized Boolean  @default(false)
+  is_locked         Boolean  @default(false)
+  created_at        DateTime @default(now())
+
+  creator      User?         @relation("CreatorNFTs", fields: [creator_id], references: [user_id])
+  shares       Share[]
+  auctions     Auction[]
+  buyouts      Buyout[]
+  transactions Transaction[]
+}
+
+model Share {
+  share_id   String   @id @default(uuid()) @db.Uuid
+  nft_id     String   @db.Uuid
+  owner_id   String?  @db.Uuid
+  percentage Decimal
+  quantity   Int      @default(1)
+  created_at DateTime @default(now())
+  is_locked  Boolean  @default(false)
+
+  nft          Nft            @relation(fields: [nft_id], references: [nft_id], onDelete: Cascade)
+  owner        User?          @relation(fields: [owner_id], references: [user_id])
+  listings     ShareListing[]
+  transactions Transaction[]
+}
+
+model Auction {
+  auction_id  String   @id @default(uuid()) @db.Uuid
+  nft_id      String?  @db.Uuid
+  seller_id   String?  @db.Uuid
+  start_price Decimal
+  min_price   Decimal?
+  decay_rate  Decimal?
+  start_time  DateTime
+  end_time    DateTime
+  is_active   Boolean  @default(true)
+  created_at  DateTime @default(now())
+
+  nft          Nft?          @relation(fields: [nft_id], references: [nft_id])
+  seller       User?         @relation(fields: [seller_id], references: [user_id])
+  transactions Transaction[]
+}
+
+model Buyout {
+  buyout_id    String    @id @default(uuid()) @db.Uuid
+  nft_id       String?   @db.Uuid
+  seller_id    String?   @db.Uuid
+  price        Decimal
+  status       String    @default("active")
+  created_at   DateTime  @default(now())
+  completed_at DateTime?
+
+  nft          Nft?          @relation(fields: [nft_id], references: [nft_id])
+  seller       User?         @relation(fields: [seller_id], references: [user_id])
+  transactions Transaction[]
+}
+
+model ShareListing {
+  listing_id     String   @id @default(uuid()) @db.Uuid
+  share_id       String?  @db.Uuid
+  seller_id      String?  @db.Uuid
+  price_per_unit Decimal
+  quantity       Int
+  status         String   @default("active")
+  created_at     DateTime @default(now())
+
+  share  Share? @relation(fields: [share_id], references: [share_id])
+  seller User?  @relation(fields: [seller_id], references: [user_id])
+}
+
+model Transaction {
+  transaction_id   String   @id @default(uuid()) @db.Uuid
+  seller_id        String?  @db.Uuid
+  buyer_id         String?  @db.Uuid
+  nft_id           String?  @db.Uuid
+  share_id         String?  @db.Uuid
+  auction_id       String?  @db.Uuid
+  buyout_id        String?  @db.Uuid
+  amount           Decimal
+  type             String
+  transaction_time DateTime @default(now())
+
+  seller User? @relation("SellerTransactions", fields: [seller_id], references: [user_id])
+  buyer  User? @relation("BuyerTransactions", fields: [buyer_id], references: [user_id])
+
+  nft     Nft?     @relation(fields: [nft_id], references: [nft_id])
+  share   Share?   @relation(fields: [share_id], references: [share_id])
+  auction Auction? @relation(fields: [auction_id], references: [auction_id])
+  buyout  Buyout?  @relation(fields: [buyout_id], references: [buyout_id])
+}
