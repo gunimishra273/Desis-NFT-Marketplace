@@ -1,9 +1,14 @@
-import { type RouteConfig, index, route } from "@react-router/dev/routes";
+import { type RouteConfig, index, route, layout } from "@react-router/dev/routes";
 
 export default [
-    index("routes/dashboard.tsx"), // Dashboard is now the home page
+    // Auth is standalone and public
     route("auth", "routes/auth.tsx"),
-    route("marketplace", "routes/marketplace.tsx"),
-    route("mint", "routes/mint.tsx"),
-    route("portfolio", "routes/portfolio.tsx"),
+
+    // Protected Routes: All these share the AuthGuard logic
+    layout("layouts/AuthGuard.tsx", [
+        index("routes/dashboard.tsx"),
+        route("marketplace", "routes/marketplace.tsx"),
+        route("mint", "routes/mint.tsx"),
+        route("portfolio", "routes/portfolio.tsx"),
+    ]),
 ] satisfies RouteConfig;
