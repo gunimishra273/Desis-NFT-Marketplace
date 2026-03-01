@@ -1,12 +1,27 @@
 const express = require('express');
 const cors = require('cors');
+const swaggerUi = require('swagger-ui-express');
+const specs = require('./config/swagger');
+const authRoutes = require('./routes/authRoutes');
+const cookieParser = require('cookie-parser');
 require('dotenv').config();
 
 const app = express();
 const PORT = process.env.PORT || 5005;
 
-app.use(cors());
+// CORS: Required for HTTP-only cookies to work
+app.use(cors({
+  origin: process.env.FRONTEND_URL || 'http://localhost:5173', // Your React Router v7 port
+  credentials: true // Allows the browser to send/receive cookies
+}));
 app.use(express.json());
+app.use(cookieParser());
+
+// Serve Swagger UI at /api-docs
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(specs));
+
+// Routes
+app.use('/api/auth', authRoutes);
 
 app.get('/', (req, res) => {
   res.json({ message: "NFT Marketplace Backend is active" });

@@ -6,7 +6,7 @@ export default function Mint() {
 
   return (
     <div className="p-8 max-w-4xl">
-      <h1 className="text-2xl font-bold mb-8 italic italic">Mint & Fractionalize</h1>
+      <h1 className="text-2xl font-bold mb-8 italic">Mint & Fractionalize</h1>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
         <div className="space-y-6 bg-card-bg p-6 rounded-2xl border border-border-gray">
           <div>

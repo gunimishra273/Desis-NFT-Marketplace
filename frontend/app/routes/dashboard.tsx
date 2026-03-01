@@ -39,14 +39,14 @@ export default function Dashboard() {
           <h2 className="text-lg font-semibold mb-6">Your Asset Overview</h2>
           <div className="grid grid-cols-2 gap-4">
             <div className="relative group overflow-hidden rounded-xl border border-border-gray bg-black/40 p-2">
-              <div className="aspect-square bg-gradient-to-br from-purple-900/20 to-blue-900/20 rounded-lg mb-3 flex items-center justify-center text-xs text-text-dim">Cool NFT</div>
+              <div className="aspect-square bg-linear-to-br from-purple-900/20 to-blue-900/20 rounded-lg mb-3 flex items-center justify-center text-xs text-text-dim">Cool NFT</div>
               <div className="flex justify-between items-center px-1">
                 <span className="text-sm font-medium">Cool</span>
                 <span className="text-xs text-text-dim font-mono">Minted</span>
               </div>
             </div>
             <div className="relative group overflow-hidden rounded-xl border border-border-gray bg-black/40 p-2">
-              <div className="aspect-square bg-gradient-to-br from-orange-900/20 to-red-900/20 rounded-lg mb-3 flex items-center justify-center text-xs text-text-dim">Monkey NFT</div>
+              <div className="aspect-square bg-linear-to-br from-orange-900/20 to-red-900/20 rounded-lg mb-3 flex items-center justify-center text-xs text-text-dim">Monkey NFT</div>
               <div className="flex justify-between items-center px-1">
                 <span className="text-sm font-medium">Monkey</span>
                 <span className="text-xs text-text-dim font-mono">Minted</span>
