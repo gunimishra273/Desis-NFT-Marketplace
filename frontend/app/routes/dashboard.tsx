@@ -1,19 +1,55 @@
-import { Wallet, PieChart, Activity, Layers } from "lucide-react";
+import { Wallet, PieChart, Activity, Layers, LogOut } from "lucide-react";
+import { useOutletContext } from "react-router";
+import { logoutUser } from "../api/auth";
+import { toast, Toaster } from "react-hot-toast";
 
 export default function Dashboard() {
+
+  const { user } = useOutletContext<{ user: any }>();
+  const balance = user?.wallet?.balance || 0;
+
   const stats = [
-    { title: "Wallet Balance", value: "₹ 12,340", icon: <Wallet size={20} className="text-blue-500" /> },
-    { title: "Portfolio Value", value: "₹ 18,920", icon: <PieChart size={20} className="text-blue-400" />, trend: "+12%" },
+    { title: "Wallet Balance", value: `${balance.toLocaleString()}`, icon: <Wallet size={20} className="text-blue-500" /> },
+    { title: "Portfolio Value", value: "18,920", icon: <PieChart size={20} className="text-blue-400" />, trend: "+12%" },
     { title: "Active Assets", value: "4", icon: <Activity size={20} className="text-purple-500" /> },
     { title: "Total Shares", value: "120", icon: <Layers size={20} className="text-orange-500" /> },
   ];
 
+  const handleLogout = async () => {
+    const toastId = toast.loading("Logging out...");
+    try {
+      await logoutUser();
+      toast.success("See you soon!", { id: toastId });
+      // Small delay so they can see the success toast before redirect
+      setTimeout(() => {
+        window.location.href = "/auth";
+      }, 1000);
+    } catch (err) {
+      toast.error("Logout failed. Please try again.", { id: toastId });
+    }
+  };
+
   return (
     <div className="p-8">
+      <Toaster position="top-center" reverseOrder={false} />
       <div className="flex justify-between items-center mb-8">
-        <h1 className="text-2xl font-bold">Dashboard</h1>
-        <div className="bg-card-bg border border-border-gray px-4 py-2 rounded-lg text-sm font-medium">
-          Wallet: ₹ 12,340
+        <div>
+          <h1 className="text-2xl font-bold">Dashboard</h1>
+          {/* Real Username display */}
+          <p className="text-sm text-text-dim">Welcome back, <span className="text-accent-blue font-medium">{user?.username}</span></p>
+        </div>
+        
+        <div className="flex items-center gap-3">
+          <div className="bg-card-bg border border-border-gray px-4 py-2 rounded-lg text-sm font-medium">
+            Wallet: {balance.toLocaleString()}
+          </div>
+          <button 
+            onClick={handleLogout}
+            className="p-2 rounded-lg border border-border-gray bg-card-bg hover:bg-red-500/10 hover:text-red-500 transition-colors"
+            title="Logout"
+          >
+            <LogOut size={18} />
+          </button>
         </div>
       </div>
       
