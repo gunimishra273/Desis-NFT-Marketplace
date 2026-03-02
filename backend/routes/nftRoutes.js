@@ -62,6 +62,23 @@ router.post('/', protect, upload.single('image'), mintNft);
  */
 router.get('/', getAllNfts);
 
+
+/**
+ * @swagger
+ * /api/nfts/me:
+ *   get:
+ *     summary: Get NFTs created by logged-in user (dashboard)
+ *     tags: [NFTs]
+ *     security:
+ *       - cookieAuth: []
+ *     responses:
+ *       200:
+ *         description: List of user's NFTs
+ *       401:
+ *         description: Unauthorized
+ */
+router.get('/me', protect, getUserNfts);
+
 /**
  * @openapi
  * /api/nfts/{id}:
@@ -82,21 +99,5 @@ router.get('/', getAllNfts);
  *         description: nft not found
  */
 router.get('/:id', getNftById);
-
-/**
- * @swagger
- * /api/nfts/me:
- *   get:
- *     summary: Get NFTs created by logged-in user (dashboard)
- *     tags: [NFTs]
- *     security:
- *       - cookieAuth: []
- *     responses:
- *       200:
- *         description: List of user's NFTs
- *       401:
- *         description: Unauthorized
- */
-router.get('/me', protect, getUserNfts);
 
 module.exports = router;
