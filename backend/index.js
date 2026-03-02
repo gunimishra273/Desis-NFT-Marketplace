@@ -3,6 +3,7 @@ const cors = require('cors');
 const swaggerUi = require('swagger-ui-express');
 const specs = require('./config/swagger');
 const authRoutes = require('./routes/authRoutes');
+const nftRoutes = require('./routes/nftRoutes'); 
 const cookieParser = require('cookie-parser');
 require('dotenv').config();
 
@@ -22,6 +23,7 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(specs));
 
 // Routes
 app.use('/api/auth', authRoutes);
+app.use('/api/nfts', nftRoutes);
 
 app.get('/', (req, res) => {
   res.json({ message: "NFT Marketplace Backend is active" });
