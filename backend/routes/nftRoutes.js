@@ -29,6 +29,22 @@ router.get('/', getAllNfts);
 
 /**
  * @openapi
+ * /api/nfts/me:
+ *   get:
+ *     summary: Get NFTs created by logged-in user
+ *     tags: [NFTs]
+ *     security:
+ *       - cookieAuth: []
+ *     responses:
+ *       200:
+ *         description: List of user's NFTs
+ *       401:
+ *         description: Unauthorized
+ */
+router.get('/me', protect, getUserNfts);
+
+/**
+ * @openapi
  * /api/nfts/{id}/shares:
  *   get:
  *     summary: Get share distribution for an NFT
@@ -83,13 +99,14 @@ router.get('/:id', getNftById);
  *             type: object
  *             required:
  *               - name
+ *               - image
  *             properties:
  *               name:
  *                 type: string
+ *                 example: ""
  *               description:
  *                 type: string
- *               total_shares:
- *                 type: integer
+ *                 example: ""
  *               image:
  *                 type: string
  *                 format: binary
@@ -100,24 +117,7 @@ router.get('/:id', getNftById);
  *         description: Validation error
  *       401:
  *         description: Unauthorized
- */
-router.post('/', protect, upload.single('image'), mintNft);
-
-/**
- * @openapi
- * /api/nfts/me:
- *   get:
- *     summary: Get NFTs created by logged-in user
- *     tags: [NFTs]
- *     security:
- *       - cookieAuth: []
- *     responses:
- *       200:
- *         description: List of user's NFTs
- *       401:
- *         description: Unauthorized
- */
-router.get('/me', protect, getUserNfts);
+ */router.post('/', protect, upload.single('image'), mintNft);
 
 /**
  * @openapi
