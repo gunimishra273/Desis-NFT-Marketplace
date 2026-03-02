@@ -5,7 +5,7 @@ exports.fractionalizeNFT = async (req, res) => {
   try {
     const { id } = req.params;
     const { total_shares } = req.body;
-    const userId = req.user?.user_id;
+    const userId = req.user?.id || req.user?.user_id;
 
     if (!userId) {
       return res.status(401).json({ message: "Unauthorized" });
