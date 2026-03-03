@@ -117,7 +117,8 @@ router.get('/:id', getNftById);
  *         description: Validation error
  *       401:
  *         description: Unauthorized
- */router.post('/', protect, upload.single('image'), mintNft);
+ */
+router.post('/', protect, upload.single('image'), mintNft);
 
 /**
  * @openapi

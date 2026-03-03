@@ -2,7 +2,7 @@ const prisma = require('../config/prisma');
 const { Prisma } = require('@prisma/client');
 
 /**
- * Helper: read user id from req.user
+ * Helper: read user id from req.user (auth middleware sets req.user = { id })
  */
 function getUserIdFromReq(req) {
   if (!req.user) return null;
@@ -33,7 +33,6 @@ async function mintNft(req, res) {
     const mediaUrl = req.file.path;
 
     const result = await prisma.$transaction(async (tx) => {
-
       const nft = await tx.nft.create({
         data: {
           name: name.trim(),
@@ -51,7 +50,7 @@ async function mintNft(req, res) {
           nft_id: nft.nft_id,
           owner_id: userId,
           quantity: 1,
-          percentage: 100 
+          percentage: 100
         }
       });
 
@@ -71,7 +70,7 @@ async function mintNft(req, res) {
 
 /**
  * GET /api/nfts
- * Returns NFTs with dynamically computed ownership percentages
+ * Return all NFTs (marketplace listing)
  */
 async function getAllNfts(req, res) {
   try {
@@ -123,7 +122,7 @@ async function getAllNfts(req, res) {
 
 /**
  * GET /api/nfts/:id
- * NFT detail with computed ownership percentages
+ * NFT detail (for NFT detail page)
  */
 async function getNftById(req, res) {
   try {
@@ -180,7 +179,7 @@ async function getNftById(req, res) {
 }
 
 /**
- * GET /api/nfts/me
+ * GET /api/nfts/me (user's NFTs for dashboard)
  */
 async function getUserNfts(req, res) {
   try {
