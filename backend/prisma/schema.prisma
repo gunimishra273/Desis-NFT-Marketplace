@@ -65,12 +65,11 @@ model Share {
   created_at DateTime @default(now())
   is_locked  Boolean  @default(false)
 
-  nft          Nft            @relation(fields: [nft_id], references: [nft_id], onDelete: Cascade)
-  owner        User?          @relation(fields: [owner_id], references: [user_id])
-  listings     ShareListing[]
-  transactions Transaction[]
-}
+  nft    Nft   @relation(fields: [nft_id], references: [nft_id], onDelete: Cascade)
+  owner  User? @relation(fields: [owner_id], references: [user_id])
 
+  @@unique([nft_id, owner_id])
+}
 model Auction {
   auction_id  String   @id @default(uuid()) @db.Uuid
   nft_id      String?  @db.Uuid
