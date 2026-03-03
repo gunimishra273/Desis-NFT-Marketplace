@@ -1,50 +1,141 @@
-import { useState } from "react";
-import { Upload, Info } from "lucide-react";
+import { useState, useRef } from "react";
+import { mintNft } from "../api/nfts";
+import { useNavigate } from "react-router";
+import toast from "react-hot-toast";
 
 export default function Mint() {
-  const [shares, setShares] = useState(1000);
+  const navigate = useNavigate();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [image, setImage] = useState<File | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!e.target.files || !e.target.files[0]) return;
+
+    const file = e.target.files[0];
+    setImage(file);
+
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setPreview(reader.result as string);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleRemoveImage = () => {
+    setImage(null);
+    setPreview(null);
+
+    // Reset file input field
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
+
+  const handleMint = async () => {
+    if (!name || !description || !image) {
+      toast.error("Please fill all fields");
+      return;
+    }
+
+    try {
+      setLoading(true);
+
+      const formData = new FormData();
+      formData.append("name", name);
+      formData.append("description", description);
+      formData.append("image", image);
+
+      await mintNft(formData);
+
+      toast.success("NFT Minted Successfully 🚀");
+      navigate("/");
+    } catch (err: any) {
+      toast.error(err?.response?.data?.error || "Mint failed");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
-    <div className="p-8 max-w-4xl">
-      <h1 className="text-2xl font-bold mb-8 italic">Mint & Fractionalize</h1>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-        <div className="space-y-6 bg-card-bg p-6 rounded-2xl border border-border-gray">
-          <div>
-            <label className="block text-xs font-bold text-text-dim uppercase mb-2">NFT Name</label>
-            <input type="text" placeholder="e.g. CryptoCactus" className="w-full bg-black border border-border-gray rounded-xl p-3 outline-none focus:border-accent-blue" />
-          </div>
-          <div>
-            <label className="block text-xs font-bold text-text-dim uppercase mb-2">Description</label>
-            <textarea placeholder="A unique desert NFT..." className="w-full bg-black border border-border-gray rounded-xl p-3 h-24 outline-none focus:border-accent-blue" />
-          </div>
-          <div>
-            <label className="block text-xs font-bold text-text-dim uppercase mb-2">Upload Image</label>
-            <div className="border-2 border-dashed border-border-gray rounded-xl p-10 flex flex-col items-center justify-center text-text-dim hover:border-accent-blue cursor-pointer transition-colors">
-              <Upload size={32} className="mb-2" />
-              <span className="text-sm">Click or drag to upload</span>
-            </div>
-          </div>
+    <div className="p-8 max-w-3xl">
+      <h1 className="text-2xl font-bold mb-8 italic">
+        Mint Your NFT
+      </h1>
+
+      <div className="space-y-6 bg-card-bg p-6 rounded-2xl border border-border-gray">
+
+        {/* NFT Name */}
+        <div>
+          <label className="block text-xs font-bold text-text-dim uppercase mb-2">
+            NFT Name
+          </label>
+          <input
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className="w-full bg-black border border-border-gray rounded-xl p-3"
+          />
         </div>
 
-        <div className="space-y-8 bg-card-bg p-6 rounded-2xl border border-border-gray">
-          <div>
-            <div className="flex justify-between items-center mb-6">
-              <label className="text-xs font-bold text-text-dim uppercase">Fractionalization</label>
-              <Info size={16} className="text-text-dim" />
-            </div>
-            <div className="mb-4">
-              <div className="flex justify-between text-sm mb-2">
-                <span>Total Shares</span>
-                <span className="text-accent-blue font-bold">{shares.toLocaleString()}</span>
-              </div>
-              <input type="range" min="100" max="10000" step="100" value={shares} onChange={(e) => setShares(Number(e.target.value))} className="w-full h-1.5 bg-black rounded-lg appearance-none cursor-pointer accent-accent-blue" />
-            </div>
-            <p className="text-[10px] text-text-dim leading-relaxed">Splitting your NFT into shares allows multiple investors to own a piece. This increases liquidity and market accessibility.</p>
-          </div>
-          <button className="w-full bg-accent-blue py-4 rounded-xl font-bold text-sm shadow-lg shadow-blue-500/20 hover:scale-[1.02] transition-transform">
-            Mint & Fractionalize NFT
-          </button>
+        {/* Description */}
+        <div>
+          <label className="block text-xs font-bold text-text-dim uppercase mb-2">
+            Description
+          </label>
+          <textarea
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            className="w-full bg-black border border-border-gray rounded-xl p-3 h-24"
+          />
         </div>
+
+        {/* Upload */}
+        <div>
+          <label className="block text-xs font-bold text-text-dim uppercase mb-2">
+            Upload Image
+          </label>
+
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            onChange={handleImageChange}
+            className="w-full"
+          />
+
+          {/* Preview */}
+          {preview && (
+            <div className="mt-4 border border-border-gray rounded-xl overflow-hidden relative">
+              <img
+                src={preview}
+                alt="Preview"
+                className="w-full h-64 object-cover"
+              />
+
+              {/* Remove Button */}
+              <button
+                onClick={handleRemoveImage}
+                className="absolute top-3 right-3 bg-red-600 text-white text-xs px-3 py-1 rounded-full hover:bg-red-700 transition-colors"
+              >
+                Remove
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Mint Button */}
+        <button
+          onClick={handleMint}
+          disabled={loading}
+          className="w-full bg-accent-blue py-3 rounded-xl font-bold hover:scale-[1.02] transition-transform"
+        >
+          {loading ? "Minting..." : "Mint NFT"}
+        </button>
       </div>
     </div>
   );
