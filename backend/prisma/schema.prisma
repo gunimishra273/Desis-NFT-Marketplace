@@ -69,6 +69,8 @@ model Share {
   owner        User?          @relation(fields: [owner_id], references: [user_id])
   listings     ShareListing[]
   transactions Transaction[]
+
+  @@unique([nft_id, owner_id])
 }
 
 model Auction {
