@@ -1,4 +1,5 @@
 const prisma = require('../config/prisma');
+const { Prisma } = require('@prisma/client');
 
 /**
  * Helper: read user id from req.user
@@ -20,6 +21,7 @@ async function mintNft(req, res) {
     }
 
     const { name, description } = req.body;
+
     if (!name || name.trim().length === 0) {
       return res.status(400).json({ error: 'NFT name is required' });
     }
@@ -31,6 +33,7 @@ async function mintNft(req, res) {
     const mediaUrl = req.file.path;
 
     const result = await prisma.$transaction(async (tx) => {
+
       const nft = await tx.nft.create({
         data: {
           name: name.trim(),
@@ -43,19 +46,22 @@ async function mintNft(req, res) {
         }
       });
 
-      const share = await tx.share.create({
+      await tx.share.create({
         data: {
           nft_id: nft.nft_id,
           owner_id: userId,
-          percentage: 100,
-          quantity: 1
+          quantity: 1,
+          percentage: 100 
         }
       });
 
-      return { nft, share };
+      return nft;
     });
 
-    return res.status(201).json({ success: true, nft: result.nft, share: result.share });
+    return res.status(201).json({
+      success: true,
+      nft: result
+    });
 
   } catch (err) {
     console.error('mintNft error:', err);
@@ -65,18 +71,49 @@ async function mintNft(req, res) {
 
 /**
  * GET /api/nfts
+ * Returns NFTs with dynamically computed ownership percentages
  */
 async function getAllNfts(req, res) {
   try {
     const nfts = await prisma.nft.findMany({
       include: {
         creator: { select: { user_id: true, username: true } },
-        shares: { include: { owner: { select: { user_id: true, username: true } } } }
+        shares: {
+          include: {
+            owner: { select: { user_id: true, username: true } }
+          }
+        }
       },
       orderBy: { created_at: 'desc' }
     });
 
-    return res.json({ nfts });
+    const formatted = nfts.map(nft => {
+      const totalSharesDecimal = new Prisma.Decimal(nft.total_shares);
+
+      const computedShares = nft.shares.map(share => {
+        const quantityDecimal = new Prisma.Decimal(share.quantity);
+
+        const totalPercentage = quantityDecimal
+          .div(totalSharesDecimal)
+          .mul(100);
+
+        const percentagePerUnit = new Prisma.Decimal(100)
+          .div(totalSharesDecimal);
+
+        return {
+          ...share,
+          percentage_per_unit: Number(percentagePerUnit),
+          total_percentage: Number(totalPercentage)
+        };
+      });
+
+      return {
+        ...nft,
+        shares: computedShares
+      };
+    });
+
+    return res.json({ nfts: formatted });
 
   } catch (err) {
     console.error('getAllNfts error:', err);
@@ -86,6 +123,7 @@ async function getAllNfts(req, res) {
 
 /**
  * GET /api/nfts/:id
+ * NFT detail with computed ownership percentages
  */
 async function getNftById(req, res) {
   try {
@@ -95,15 +133,45 @@ async function getNftById(req, res) {
       where: { nft_id: id },
       include: {
         creator: { select: { user_id: true, username: true } },
-        shares: { include: { owner: { select: { user_id: true, username: true } } } },
+        shares: {
+          include: {
+            owner: { select: { user_id: true, username: true } }
+          }
+        },
         auctions: true,
         buyouts: true
       }
     });
 
-    if (!nft) return res.status(404).json({ error: 'NFT not found' });
+    if (!nft) {
+      return res.status(404).json({ error: 'NFT not found' });
+    }
 
-    return res.json({ nft });
+    const totalSharesDecimal = new Prisma.Decimal(nft.total_shares);
+
+    const computedShares = nft.shares.map(share => {
+      const quantityDecimal = new Prisma.Decimal(share.quantity);
+
+      const totalPercentage = quantityDecimal
+        .div(totalSharesDecimal)
+        .mul(100);
+
+      const percentagePerUnit = new Prisma.Decimal(100)
+        .div(totalSharesDecimal);
+
+      return {
+        ...share,
+        percentage_per_unit: Number(percentagePerUnit),
+        total_percentage: Number(totalPercentage)
+      };
+    });
+
+    return res.json({
+      nft: {
+        ...nft,
+        shares: computedShares
+      }
+    });
 
   } catch (err) {
     console.error('getNftById error:', err);
@@ -117,7 +185,9 @@ async function getNftById(req, res) {
 async function getUserNfts(req, res) {
   try {
     const userId = getUserIdFromReq(req);
-    if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+    if (!userId) {
+      return res.status(401).json({ error: 'Unauthorized' });
+    }
 
     const nfts = await prisma.nft.findMany({
       where: { creator_id: userId },

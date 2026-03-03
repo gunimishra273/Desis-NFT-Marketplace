@@ -11,8 +11,8 @@ exports.fractionalizeNFT = async (req, res) => {
       return res.status(401).json({ message: "Unauthorized" });
     }
 
-    if (!total_shares || total_shares <= 0) {
-      return res.status(400).json({ message: "Total shares must be greater than 0" });
+    if (!Number.isInteger(total_shares) || total_shares <= 0) {
+      return res.status(400).json({ message: "Total shares must be a positive integer" });
     }
 
     const result = await prisma.$transaction(async (tx) => {
@@ -37,9 +37,22 @@ exports.fractionalizeNFT = async (req, res) => {
         throw { status: 400, message: "NFT is currently locked" };
       }
 
+      // Ensure exactly one ownership row exists before fractionalizing
+      const ownershipCount = await tx.share.count({
+        where: { nft_id: id }
+      });
+
+      if (ownershipCount !== 1) {
+        throw {
+          status: 400,
+          message: "Invalid ownership structure for fractionalization"
+        };
+      }
+
       const percentagePerShare = new Prisma.Decimal(100).div(total_shares);
 
-      const updatedNft = await tx.nft.update({
+      // Update NFT
+      await tx.nft.update({
         where: { nft_id: id },
         data: {
           is_fractionalized: true,
@@ -48,16 +61,21 @@ exports.fractionalizeNFT = async (req, res) => {
         }
       });
 
-      const share = await tx.share.create({
+      // Update existing ownership row using composite unique key
+      await tx.share.update({
+        where: {
+          nft_id_owner_id: {
+            nft_id: id,
+            owner_id: userId
+          }
+        },
         data: {
-          nft_id: id,
-          owner_id: userId,
           quantity: total_shares,
           percentage: percentagePerShare
         }
       });
 
-      return { updatedNft, share };
+      return { success: true };
     });
 
     return res.status(200).json({
@@ -99,26 +117,33 @@ exports.getNftShares = async (req, res) => {
       }
     });
 
+    const totalSharesDecimal = new Prisma.Decimal(nft.total_shares);
+
     return res.status(200).json({
       nft_id: id,
       total_shares: nft.total_shares,
-      holders: shares.map(share => ({
-        user_id: share.owner?.user_id,
-        username: share.owner?.username,
-        quantity: share.quantity,
-        percentage_per_unit: Number(share.percentage),
-        total_percentage: Number(
-          new Prisma.Decimal(share.quantity).mul(share.percentage)
-        )
-      }))
+      holders: shares.map(share => {
+        const quantityDecimal = new Prisma.Decimal(share.quantity);
+
+        const totalPercentage = quantityDecimal
+          .div(totalSharesDecimal)
+          .mul(100);
+
+        const percentagePerUnit = new Prisma.Decimal(100)
+          .div(totalSharesDecimal);
+
+        return {
+          user_id: share.owner?.user_id,
+          username: share.owner?.username,
+          quantity: share.quantity,
+          percentage_per_unit: Number(percentagePerUnit),
+          total_percentage: Number(totalPercentage)
+        };
+      })
     });
 
   } catch (error) {
-  if (error.status) {
-    return res.status(error.status).json({ message: error.message });
+    console.error(error);
+    return res.status(500).json({ message: "Server error" });
   }
-
-  console.error(error);
-  return res.status(500).json({ message: "Server error" });
-}
 };
