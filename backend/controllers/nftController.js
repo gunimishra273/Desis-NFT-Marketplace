@@ -100,7 +100,9 @@ async function getAllNfts(req, res) {
           .div(totalSharesDecimal);
 
         return {
-          ...share,
+          share_id: share.share_id,
+          owner: share.owner,
+          quantity: share.quantity,
           percentage_per_unit: Number(percentagePerUnit),
           total_percentage: Number(totalPercentage)
         };
@@ -159,7 +161,9 @@ async function getNftById(req, res) {
         .div(totalSharesDecimal);
 
       return {
-        ...share,
+        share_id: share.share_id,
+        owner: share.owner,
+        quantity: share.quantity,
         percentage_per_unit: Number(percentagePerUnit),
         total_percentage: Number(totalPercentage)
       };
