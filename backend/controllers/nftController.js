@@ -1,5 +1,5 @@
-// backend/controllers/nftController.js
 const prisma = require('../config/prisma');
+const { Prisma } = require('@prisma/client');
 
 /**
  * Helper: read user id from req.user (auth middleware sets req.user = { id })
@@ -11,7 +11,7 @@ function getUserIdFromReq(req) {
 
 /**
  * POST /api/nfts
- * Mint an NFT (multipart/form-data: image + name + description + total_shares)
+ * Mint an NFT (multipart/form-data: image + name + description)
  */
 async function mintNft(req, res) {
   try {
@@ -20,47 +20,51 @@ async function mintNft(req, res) {
       return res.status(401).json({ error: 'Unauthorized: login required' });
     }
 
-    const { name, description, total_shares } = req.body;
+    const { name, description } = req.body;
+
     if (!name || name.trim().length === 0) {
       return res.status(400).json({ error: 'NFT name is required' });
     }
 
-    // Using multer-storage-cloudinary: uploaded file data is in req.file
     if (!req.file || !req.file.path) {
       return res.status(400).json({ error: 'Image file missing or upload failed' });
     }
 
-    const mediaUrl = req.file.path; // Cloudinary storage writes secure URL into path
-    const sharesCount = Math.max(1, parseInt(total_shares || '1', 10));
+    const mediaUrl = req.file.path;
 
-    // Atomic creation of nft + initial share
     const result = await prisma.$transaction(async (tx) => {
       const nft = await tx.nft.create({
         data: {
           name: name.trim(),
           description: description ? description.trim() : null,
           media_url: mediaUrl,
-          total_shares: sharesCount,
+          total_shares: 1,
+          is_fractionalized: false,
+          is_locked: false,
           creator_id: userId
         }
       });
 
-      const share = await tx.share.create({
+      await tx.share.create({
         data: {
           nft_id: nft.nft_id,
           owner_id: userId,
-          percentage: "100",
-          quantity: sharesCount
+          quantity: 1,
+          percentage: 100
         }
       });
 
-      return { nft, share };
+      return nft;
     });
 
-    return res.status(201).json({ success: true, nft: result.nft, share: result.share });
+    return res.status(201).json({
+      success: true,
+      nft: result
+    });
+
   } catch (err) {
     console.error('mintNft error:', err);
-    return res.status(500).json({ error: 'Internal Server Error', details: err.message });
+    return res.status(500).json({ error: 'Internal Server Error' });
   }
 }
 
@@ -73,11 +77,45 @@ async function getAllNfts(req, res) {
     const nfts = await prisma.nft.findMany({
       include: {
         creator: { select: { user_id: true, username: true } },
-        shares: { include: { owner: { select: { user_id: true, username: true } } } }
+        shares: {
+          include: {
+            owner: { select: { user_id: true, username: true } }
+          }
+        }
       },
       orderBy: { created_at: 'desc' }
     });
-    return res.json({ nfts });
+
+    const formatted = nfts.map(nft => {
+      const totalSharesDecimal = new Prisma.Decimal(nft.total_shares);
+
+      const computedShares = nft.shares.map(share => {
+        const quantityDecimal = new Prisma.Decimal(share.quantity);
+
+        const totalPercentage = quantityDecimal
+          .div(totalSharesDecimal)
+          .mul(100);
+
+        const percentagePerUnit = new Prisma.Decimal(100)
+          .div(totalSharesDecimal);
+
+        return {
+          share_id: share.share_id,
+          owner: share.owner,
+          quantity: share.quantity,
+          percentage_per_unit: Number(percentagePerUnit),
+          total_percentage: Number(totalPercentage)
+        };
+      });
+
+      return {
+        ...nft,
+        shares: computedShares
+      };
+    });
+
+    return res.json({ nfts: formatted });
+
   } catch (err) {
     console.error('getAllNfts error:', err);
     return res.status(500).json({ error: err.message });
@@ -91,38 +129,85 @@ async function getAllNfts(req, res) {
 async function getNftById(req, res) {
   try {
     const { id } = req.params;
+
     const nft = await prisma.nft.findUnique({
       where: { nft_id: id },
       include: {
         creator: { select: { user_id: true, username: true } },
-        shares: { include: { owner: { select: { user_id: true, username: true } } } },
+        shares: {
+          include: {
+            owner: { select: { user_id: true, username: true } }
+          }
+        },
         auctions: true,
         buyouts: true
       }
     });
-    if (!nft) return res.status(404).json({ error: 'NFT not found' });
-    return res.json({ nft });
+
+    if (!nft) {
+      return res.status(404).json({ error: 'NFT not found' });
+    }
+
+    const totalSharesDecimal = new Prisma.Decimal(nft.total_shares);
+
+    const computedShares = nft.shares.map(share => {
+      const quantityDecimal = new Prisma.Decimal(share.quantity);
+
+      const totalPercentage = quantityDecimal
+        .div(totalSharesDecimal)
+        .mul(100);
+
+      const percentagePerUnit = new Prisma.Decimal(100)
+        .div(totalSharesDecimal);
+
+      return {
+        share_id: share.share_id,
+        owner: share.owner,
+        quantity: share.quantity,
+        percentage_per_unit: Number(percentagePerUnit),
+        total_percentage: Number(totalPercentage)
+      };
+    });
+
+    return res.json({
+      nft: {
+        ...nft,
+        shares: computedShares
+      }
+    });
+
   } catch (err) {
     console.error('getNftById error:', err);
     return res.status(500).json({ error: err.message });
   }
 }
 
-//GET /api/nfts/me (user's NFTs for dashboard)
+/**
+ * GET /api/nfts/me (user's NFTs for dashboard)
+ */
 async function getUserNfts(req, res) {
   try {
-    const userId = req.user && req.user.id;
-    if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+    const userId = getUserIdFromReq(req);
+    if (!userId) {
+      return res.status(401).json({ error: 'Unauthorized' });
+    }
 
     const nfts = await prisma.nft.findMany({
       where: { creator_id: userId },
       include: { shares: true }
     });
+
     res.json({ nfts });
+
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: err.message });
   }
 }
 
-module.exports = { mintNft, getAllNfts, getNftById, getUserNfts };
+module.exports = {
+  mintNft,
+  getAllNfts,
+  getNftById,
+  getUserNfts
+};
