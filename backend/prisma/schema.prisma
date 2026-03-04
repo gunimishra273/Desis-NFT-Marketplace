@@ -77,6 +77,8 @@ model Auction {
   auction_id  String   @id @default(uuid()) @db.Uuid
   nft_id      String?  @db.Uuid
   seller_id   String?  @db.Uuid
+
+  share_quantity Int
   start_price Decimal
   min_price   Decimal?
   decay_rate  Decimal?
