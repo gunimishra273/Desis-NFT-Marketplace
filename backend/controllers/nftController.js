@@ -192,12 +192,17 @@ async function getUserNfts(req, res) {
       return res.status(401).json({ error: 'Unauthorized' });
     }
 
-    const nfts = await prisma.nft.findMany({
-      where: { creator_id: userId },
-      include: { shares: true }
+    // const nfts = await prisma.nft.findMany({
+    //   where: { creator_id: userId },
+    //   include: { shares: true }
+    // });
+
+    const userNFTs = await prisma.share.findMany({
+      where: { owner_id: userId },
+      include: { nft: true }
     });
 
-    res.json({ nfts });
+    res.json({ userNFTs });
 
   } catch (err) {
     console.error(err);
