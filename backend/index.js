@@ -5,6 +5,7 @@ const specs = require('./config/swagger');
 const authRoutes = require('./routes/authRoutes');
 const nftRoutes = require('./routes/nftRoutes'); 
 const auctionRoutes = require('./routes/auctionRoutes');
+const shareRoutes = require('./routes/shareRoutes');
 const cookieParser = require('cookie-parser');
 require('dotenv').config();
 
@@ -26,6 +27,7 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(specs));
 app.use('/api/auth', authRoutes);
 app.use('/api/nfts', nftRoutes);
 app.use('/api/auctions', auctionRoutes);
+app.use('/api/shares', shareRoutes);
 
 app.get('/', (req, res) => {
   res.json({ message: "NFT Marketplace Backend is active" });
