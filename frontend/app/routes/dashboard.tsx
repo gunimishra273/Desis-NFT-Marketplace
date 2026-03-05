@@ -3,22 +3,29 @@ import { Wallet, PieChart, Activity, Layers, LogOut } from "lucide-react";
 import { useOutletContext, Link } from "react-router";
 import { logoutUser } from "../api/auth";
 import { getMyNfts } from "../api/nfts";
+import { getMyShares } from "../api/share";
 import { toast, Toaster } from "react-hot-toast";
+import { useNavigate } from "react-router-dom";
 
 export default function Dashboard() {
+  const navigate = useNavigate();
 
   const { user } = useOutletContext<{ user: any }>();
   const balance = user?.wallet?.balance || 0;
 
   const [myNfts, setMyNfts] = useState<any[]>([]);
+  const [myShares, setMyShares] = useState<any[]>([]);
 
   useEffect(() => {
     const fetchMyNfts = async () => {
       try {
         const res = await getMyNfts();
         setMyNfts(res.data.nfts || []);
+
+        const shareRes = await getMyShares();
+        setMyShares(shareRes.data || []);
       } catch (err) {
-        console.error("Error fetching NFTs", err);
+        console.error("Error fetching dashboard data", err);
       }
     };
 
@@ -26,10 +33,10 @@ export default function Dashboard() {
   }, []);
 
   const stats = [
-    { title: "Wallet Balance", value: `${balance.toLocaleString()}`, icon: <Wallet size={20} className="text-blue-500" /> },
+    { title: "Wallet Balance", value: `${Math.round(balance).toLocaleString()}`, icon: <Wallet size={20} className="text-blue-500" /> },
     { title: "Portfolio Value", value: "18,920", icon: <PieChart size={20} className="text-blue-400" />, trend: "+12%" },
     { title: "Active Assets", value: `${myNfts.length}`, icon: <Activity size={20} className="text-purple-500" /> },
-    { title: "Total Shares", value: "120", icon: <Layers size={20} className="text-orange-500" /> },
+    { title: "Total Shares", value: `${myShares.length}`, icon: <Layers size={20} className="text-orange-500" /> },
   ];
 
   const handleLogout = async () => {
@@ -154,7 +161,7 @@ export default function Dashboard() {
 
         </div>
 
-        {/* SHARE HOLDINGS (DUMMY DATA REMAINS) */}
+        {/* SHARE HOLDINGS */}
         <div className="bg-card-bg border border-border-gray p-6 rounded-2xl">
 
           <h2 className="text-lg font-semibold mb-6">
@@ -163,46 +170,53 @@ export default function Dashboard() {
 
           <div className="space-y-3">
 
-            {[1, 2, 3].map((i) => (
+            {myShares.map((share, index) => {
 
-              <div
-                key={i}
-                className="flex justify-between items-center bg-black/20 p-4 rounded-xl border border-border-gray hover:border-accent-blue/50 transition-colors"
-              >
+              const totalValue = share.shares * share.pricePerShare;
 
-                <div className="flex items-center gap-4">
+              return (
 
-                  <div className="w-10 h-10 bg-accent-blue/10 rounded-lg flex items-center justify-center text-accent-blue text-xs font-bold">
-                    %
+                <div
+                  key={share.id || index}
+                  onClick={() => navigate(`/nft/${share.nft_id}`)}
+                  className="flex justify-between items-center bg-black/20 p-4 rounded-xl border border-border-gray hover:border-accent-blue/50 transition-colors"
+                >
+
+                  {/* LEFT SECTION */}
+                  <div className="flex items-center gap-4">
+
+                    <img
+                      src={share.nft.media_url}
+                      alt={share.nft.name}
+                      className="w-10 h-10 rounded-lg object-cover"
+                    />
+
+                    <div>
+                      <h4 className="text-sm font-bold">
+                        {share.nft.name}
+                      </h4>
+                    </div>
+
                   </div>
 
-                  <div>
-                    <h4 className="text-sm font-bold">
-                      Bored Ape #4123
-                    </h4>
+                  {/* RIGHT SECTION */}
+                  <div className="text-right">
+
+                    <p className="text-sm font-semibold">
+                      {share.percentage*share.quantity}% Owned
+                    </p>
 
                     <p className="text-[10px] text-text-dim uppercase tracking-wider">
-                      10% Owned · 120 Shares
+                      {share.quantity} Shares
                     </p>
+
                   </div>
 
                 </div>
 
-                <div className="text-right">
+              )
 
-                  <p className="text-sm font-bold">
-                    ₹ 12.30/Share
-                  </p>
-
-                  <p className="text-[10px] text-text-dim">
-                    Total: ₹ 1,476.00
-                  </p>
-
-                </div>
-
-              </div>
-
-            ))}
+            })}
 
           </div>
 
