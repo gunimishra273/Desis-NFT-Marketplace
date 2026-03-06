@@ -79,6 +79,7 @@ model Auction {
   seller_id   String?  @db.Uuid
 
   share_quantity Int
+  initial_quantity Int
   start_price Decimal
   min_price   Decimal?
   decay_rate  Decimal?

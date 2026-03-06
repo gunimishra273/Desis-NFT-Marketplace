@@ -44,6 +44,7 @@ const createAuction = async (req, res) => {
           nft_id,
           seller_id,
           share_quantity: parseInt(share_quantity),
+          initial_quantity: parseInt(share_quantity),
           start_price,
           min_price,
           decay_rate: 0.2, // Fixed per requirements
