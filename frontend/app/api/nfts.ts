@@ -16,3 +16,9 @@ export const getAllNfts = () => api.get("/nfts");
 
 // Get single NFT by id
 export const getNftById = (id: string) => api.get(`/nfts/${id}`);
+
+// Fractionalize NFT
+export const fractionalizeNft = (id: string, shares: number) =>
+  api.post(`/nfts/${id}/fractionalize`, {
+    total_shares: shares,
+  });
