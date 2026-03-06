@@ -125,7 +125,7 @@ export default function Dashboard() {
 
           ) : (
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-4 max-h-85 overflow-y-auto pr-2">
 
               {myNfts.map((nft) => (
 
@@ -168,9 +168,17 @@ export default function Dashboard() {
             Share Holdings
           </h2>
 
-          <div className="space-y-3">
+          <div className="space-y-3 max-h-85 overflow-y-auto pr-2">
 
-            {myShares.map((share, index) => {
+            {myShares.length === 0 ? (
+
+              <p className="text-text-dim text-sm">
+                You currently don't own any shares.
+              </p>
+
+            ) : (
+
+              myShares.map((share, index) => {
 
               const totalValue = share.shares * share.pricePerShare;
 
@@ -216,7 +224,8 @@ export default function Dashboard() {
 
               )
 
-            })}
+            })
+          )}
 
           </div>
 

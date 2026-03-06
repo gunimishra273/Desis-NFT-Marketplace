@@ -25,19 +25,16 @@ export default function AppLayout() {
   return (
     <div className="flex min-h-screen bg-black text-white">
 
-      {/* LEFT RAIL */}
-      <div className="fixed left-0 top-0 h-screen w-16 bg-black border-r border-gray-800 z-40 flex items-start justify-center pt-6">
-        <button
-          onClick={() => setIsOpen(!isOpen)}
-          className="rounded-lg bg-gray-900 p-2 border border-gray-700"
-        >
-          {isOpen ? <X size={22} /> : <Menu size={22} />}
-        </button>
-      </div>
-
+      {/* HAMBURGER BUTTON */}
+      <button
+        onClick={() => setIsOpen(!isOpen)}
+        className="fixed top-5 left-5 z-50 rounded-lg bg-gray-900 p-2 border border-gray-700 hover:bg-gray-800 transition"
+      >
+        {isOpen ? <X size={22} /> : <Menu size={22} />}
+      </button>
       {/* SIDEBAR */}
       <aside
-        className={`fixed inset-y-0 left-16 z-30 w-64 border-r border-gray-800 bg-gray-950 transform transition-transform duration-300 ${isOpen ? "translate-x-0" : "-translate-x-full"
+        className={`fixed inset-y-0 left-0 z-30 w-64 border-r border-gray-800 bg-gray-950 transform transition-transform duration-300 ${isOpen ? "translate-x-0" : "-translate-x-full"
           }`}
       >
         <div className="flex h-full flex-col p-6 pt-20">
