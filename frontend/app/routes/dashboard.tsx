@@ -56,7 +56,7 @@ export default function Dashboard() {
 
   return (
     <div className="p-8">
-      <Toaster position="top-center" reverseOrder={false} />
+      {/* <Toaster position="top-center" reverseOrder={false} /> */}
 
       {/* HEADER */}
       <div className="flex justify-between items-center mb-8">
