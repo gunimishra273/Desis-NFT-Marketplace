@@ -5,14 +5,13 @@ const router = express.Router();
 
 const upload = require('../middleware/upload');
 const { mintNft, getAllNfts, getNftById, getUserNfts } = require('../controllers/nftController');
-const { fractionalizeNFT, getNftShares } = require('../controllers/fractionalController');
 const { protect } = require('../middleware/authMiddleware');
 
 /**
  * @openapi
  * tags:
  *   - name: NFTs
- *     description: NFT minting, fractionalization and retrieval
+ *     description: NFT minting and retrieval
  */
 
 /**
@@ -31,7 +30,7 @@ router.get('/', getAllNfts);
  * @openapi
  * /api/nfts/me:
  *   get:
- *     summary: Get NFTs created by logged-in user
+ *     summary: Get NFTs owned by logged-in user
  *     tags: [NFTs]
  *     security:
  *       - cookieAuth: []
@@ -42,26 +41,6 @@ router.get('/', getAllNfts);
  *         description: Unauthorized
  */
 router.get('/me', protect, getUserNfts);
-
-/**
- * @openapi
- * /api/nfts/{id}/shares:
- *   get:
- *     summary: Get share distribution for an NFT
- *     tags: [NFTs]
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: string
- *     responses:
- *       200:
- *         description: Share distribution
- *       404:
- *         description: NFT not found
- */
-router.get('/:id/shares', getNftShares);
 
 /**
  * @openapi
@@ -103,10 +82,10 @@ router.get('/:id', getNftById);
  *             properties:
  *               name:
  *                 type: string
- *                 example: ""
+ *                 example: "Cool NFT"
  *               description:
  *                 type: string
- *                 example: ""
+ *                 example: "My first NFT"
  *               image:
  *                 type: string
  *                 format: binary
@@ -118,43 +97,11 @@ router.get('/:id', getNftById);
  *       401:
  *         description: Unauthorized
  */
-router.post('/', protect, upload.single('image'), mintNft);
-
-/**
- * @openapi
- * /api/nfts/{id}/fractionalize:
- *   post:
- *     summary: Fractionalize an NFT into shares
- *     tags: [NFTs]
- *     security:
- *       - cookieAuth: []
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: string
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required:
- *               - total_shares
- *             properties:
- *               total_shares:
- *                 type: integer
- *     responses:
- *       200:
- *         description: NFT fractionalized successfully
- *       400:
- *         description: Invalid request
- *       401:
- *         description: Unauthorized
- *       404:
- *         description: NFT not found
- */
-router.post('/:id/fractionalize', protect, fractionalizeNFT);
+router.post(
+  '/',
+  protect,
+  upload.single('image'),
+  mintNft
+);
 
 module.exports = router;
