@@ -8,15 +8,15 @@ interface Props {
   onSuccess: () => void;
 }
 
-export default function BuySharesModal({ auction, onClose, onSuccess }: Props) {
+export default function BuyOwnershipModal({ auction, onClose, onSuccess }: Props) {
 
-  const [shares, setShares] = useState("");
+  const [percent, setPercent] = useState("");
   const [price, setPrice] = useState(Number(auction.current_price || 0));
 
   const currentPrice = price;
-  const remainingShares = auction.share_quantity;
+  const remainingPercent = Number(auction.percent_available);
 
-  const qty = Number(shares) || 0;
+  const qty = Number(percent) || 0;
   const totalPrice = qty * currentPrice;
 
   const calculateCurrentPrice = () => {
@@ -39,23 +39,23 @@ export default function BuySharesModal({ auction, onClose, onSuccess }: Props) {
   const handleBuy = async () => {
 
     if (!qty || qty <= 0) {
-      toast.error("Enter valid share quantity");
+      toast.error("Enter valid ownership percentage");
       return;
     }
 
-    if (qty > remainingShares) {
-      toast.error("Not enough shares available");
+    if (qty > remainingPercent) {
+      toast.error("Not enough ownership available");
       return;
     }
 
     try {
 
         await buyFromAuction({
-            auction_id: auction.auction_id,
-            quantity_to_buy: qty
+          auction_id: auction.auction_id,
+          percent_to_buy: qty
         });
 
-        toast.success("Shares purchased successfully");
+        toast.success("Ownership purchased successfully");
 
         onSuccess();
         onClose();
@@ -85,30 +85,31 @@ export default function BuySharesModal({ auction, onClose, onSuccess }: Props) {
       <div className="bg-card-bg p-6 rounded-2xl w-96 space-y-4">
 
         <h2 className="text-lg font-bold">
-          Buy Shares
+          Buy Ownership
         </h2>
 
         {/* Remaining shares */}
 
         <div className="text-sm text-text-dim">
-          Remaining Shares: <b>{remainingShares}</b>
+          Remaining Ownership: <b>{remainingPercent}%</b>
         </div>
 
         {/* Current price */}
 
         <div className="text-sm text-text-dim">
-          Current Price: <b>₹ {currentPrice.toFixed(2)}</b> / share
+          Current Price: <b>₹ {currentPrice.toFixed(2)}</b> per 1%
         </div>
 
         {/* Input */}
 
         <input
           type="number"
-          placeholder="Number of shares"
-          value={shares}
-          min={1}
-          max={remainingShares}
-          onChange={(e) => setShares(e.target.value)}
+          placeholder="Ownership % to buy"
+          value={percent}
+          min={0.01}
+          max={remainingPercent}
+          step={0.01}
+          onChange={(e) => setPercent(e.target.value)}
           className="w-full bg-black border border-border-gray rounded-lg p-3"
         />
 

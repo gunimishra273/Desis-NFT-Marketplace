@@ -3,7 +3,7 @@ import { Wallet, PieChart, Activity, Layers, LogOut } from "lucide-react";
 import { useOutletContext, Link } from "react-router";
 import { logoutUser } from "../api/auth";
 import { getMyNfts } from "../api/nfts";
-import { getMyShares } from "../api/share";
+import { getMyOwnerships } from "../api/ownership";
 import { toast, Toaster } from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 
@@ -22,8 +22,8 @@ export default function Dashboard() {
         const res = await getMyNfts();
         setMyNfts(res.data.nfts || []);
 
-        const shareRes = await getMyShares();
-        setMyShares(shareRes.data || []);
+        const ownershipRes = await getMyOwnerships();
+        setMyShares(ownershipRes.data || []);
       } catch (err) {
         console.error("Error fetching dashboard data", err);
       }
@@ -36,7 +36,7 @@ export default function Dashboard() {
     { title: "Wallet Balance", value: `${Math.round(balance).toLocaleString()}`, icon: <Wallet size={20} className="text-blue-500" /> },
     { title: "Portfolio Value", value: "18,920", icon: <PieChart size={20} className="text-blue-400" />, trend: "+12%" },
     { title: "Active Assets", value: `${myNfts.length}`, icon: <Activity size={20} className="text-purple-500" /> },
-    { title: "Total Shares", value: `${myShares.length}`, icon: <Layers size={20} className="text-orange-500" /> },
+    { title: "NFT Investments", value: `${myShares.length}` , icon: <Layers size={20} className="text-orange-500" /> },
   ];
 
   const handleLogout = async () => {
@@ -180,8 +180,6 @@ export default function Dashboard() {
 
               myShares.map((share, index) => {
 
-              const totalValue = share.shares * share.pricePerShare;
-
               return (
 
                 <div
@@ -211,11 +209,11 @@ export default function Dashboard() {
                   <div className="text-right">
 
                     <p className="text-sm font-semibold">
-                      {share.percentage*share.quantity}% Owned
+                      {Number(share.percent_owned).toFixed(2)}% Owned
                     </p>
 
                     <p className="text-[10px] text-text-dim uppercase tracking-wider">
-                      {share.quantity} Shares
+                      Ownership Stake
                     </p>
 
                   </div>

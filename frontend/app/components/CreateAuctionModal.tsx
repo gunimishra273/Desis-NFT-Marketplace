@@ -1,0 +1,147 @@
+import { useState } from "react";
+import { toast } from "react-hot-toast";
+import { createAuction } from "../api/auction";
+
+interface Props {
+  nft: any;
+  onClose: () => void;
+  onSuccess: () => void;
+}
+
+export default function CreateAuctionModal({ nft, onClose, onSuccess }: Props) {
+
+  const [percent, setPercent] = useState("");
+  const [startPrice, setStartPrice] = useState("");
+  const [minPrice, setMinPrice] = useState("");
+  const [endTime, setEndTime] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const handleCreate = async () => {
+
+    const percentValue = Number(percent);
+    const startValue = Number(startPrice);
+    const minValue = Number(minPrice);
+
+    if (!percentValue || percentValue <= 0) {
+      toast.error("Enter valid ownership percentage");
+      return;
+    }
+
+    if (!startValue || startValue <= 0) {
+      toast.error("Enter valid start price");
+      return;
+    }
+
+    if (!endTime) {
+      toast.error("Select auction end time");
+      return;
+    }
+
+    try {
+
+      setLoading(true);
+
+      await createAuction({
+        nft_id: nft.nft_id,
+        percent_to_sell: percentValue,
+        start_price: startValue,
+        min_price: minValue || undefined,
+        end_time: endTime
+      });
+
+      toast.success("Auction created successfully");
+
+      onSuccess();
+      onClose();
+
+    } catch (err: any) {
+
+      console.error(err);
+
+      toast.error(
+        err?.response?.data?.message || "Auction creation failed"
+      );
+
+    } finally {
+
+      setLoading(false);
+
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50">
+
+      <div className="bg-card-bg p-6 rounded-2xl w-96 space-y-4">
+
+        <h2 className="text-lg font-bold">
+          Create Auction
+        </h2>
+
+        {/* Percent input */}
+
+        <input
+          type="number"
+          placeholder="Ownership % to sell"
+          value={percent}
+          step="0.01"
+          min="0.01"
+          onChange={(e) => setPercent(e.target.value)}
+          className="w-full bg-black border border-border-gray rounded-lg p-3"
+        />
+
+        {/* Start price */}
+
+        <input
+          type="number"
+          placeholder="Start price (per 1%)"
+          value={startPrice}
+          onChange={(e) => setStartPrice(e.target.value)}
+          className="w-full bg-black border border-border-gray rounded-lg p-3"
+        />
+
+        {/* Min price */}
+
+        <input
+          type="number"
+          placeholder="Minimum price"
+          value={minPrice}
+          onChange={(e) => setMinPrice(e.target.value)}
+          className="w-full bg-black border border-border-gray rounded-lg p-3"
+        />
+
+        {/* End time */}
+
+        <input
+          type="datetime-local"
+          value={endTime}
+          onChange={(e) => setEndTime(e.target.value)}
+          className="w-full bg-black border border-border-gray rounded-lg p-3"
+        />
+
+        {/* Buttons */}
+
+        <div className="flex gap-3 pt-2">
+
+          <button
+            onClick={onClose}
+            className="flex-1 border border-border-gray rounded-lg py-2"
+          >
+            Cancel
+          </button>
+
+          <button
+            onClick={handleCreate}
+            disabled={loading}
+            className="flex-1 bg-accent-blue rounded-lg py-2 font-bold"
+          >
+            {loading ? "Creating..." : "Create"}
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+  );
+}
