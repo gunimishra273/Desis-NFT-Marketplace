@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router";
 import { getNftById } from "../api/nfts";
 import { ArrowLeft, X } from "lucide-react";
+import CreateAuctionModal from "../components/CreateAuctionModal";
 
 export default function NftDetail() {
 
@@ -10,6 +11,7 @@ export default function NftDetail() {
   const [nft, setNft] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [auctionOpen, setAuctionOpen] = useState(false);
 
   useEffect(() => {
 
@@ -108,6 +110,7 @@ export default function NftDetail() {
 
           {/* AUCTION BUTTON (placeholder) */}
           <button
+            onClick={() => setAuctionOpen(true)}
             className="mt-6 w-full bg-black border border-border-gray text-white py-3 rounded-lg font-medium hover:border-white transition"
           >
             Create Auction
@@ -138,6 +141,16 @@ export default function NftDetail() {
           </div>
 
         </div>
+      )}
+
+      {auctionOpen && (
+        <CreateAuctionModal
+          nft={nft}
+          onClose={() => setAuctionOpen(false)}
+          onSuccess={() => {
+            setAuctionOpen(false);
+          }}
+        />
       )}
 
     </div>

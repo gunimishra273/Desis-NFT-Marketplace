@@ -1,7 +1,7 @@
 import { Clock } from "lucide-react";
 import { useEffect, useState } from "react";
 import { getActiveAuctions } from "../api/auction";
-import BuySharesModal from "../components/BuySharesModal";
+import BuyOwnershipModal from "../components/BuyOwnershipModal";
 
 export default function Marketplace() {
 
@@ -119,9 +119,9 @@ export default function Marketplace() {
         {auctions.map((item, i) => {
 
           // ADDED calculations
-          const totalShares = item.initial_quantity || item.share_quantity || 0;
-          const sold = totalShares - item.share_quantity;
-          const soldPercent = totalShares ? (sold / totalShares) * 100 : 0;
+          const totalPercent = Number(item.initial_percent);
+          const remainingPercent = Number(item.percent_available);
+          const soldPercent = ((totalPercent - remainingPercent) / totalPercent) * 100;
           const timeLeft = getTimeLeft(item.end_time);
 
           return (
@@ -158,7 +158,7 @@ export default function Marketplace() {
                 </h3>
 
                 <p className="text-xs text-text-dim mb-4">
-                  Total Shares: {totalShares.toLocaleString()}
+                  Total Ownership For Sale: {totalPercent}%
                 </p>
 
                 <div className="space-y-4">
@@ -171,7 +171,7 @@ export default function Marketplace() {
                     </span>
 
                     <span className="text-accent-blue">
-                      ₹ {item.current_price?.toFixed(2)} / Share
+                      {item.current_price?.toFixed(2)} / 1%
                     </span>
                   </div>
 
@@ -179,7 +179,7 @@ export default function Marketplace() {
 
                   <div>
                     <div className="flex justify-between text-[10px] mb-2 font-bold uppercase tracking-wider">
-                      <span>Shares Sold</span>
+                      <span><span>Ownership Sold</span></span>
                       <span>{soldPercent.toFixed(0)}%</span>
                     </div>
 
@@ -201,7 +201,7 @@ export default function Marketplace() {
 
                     <button
                       onClick={() => openBuyModal(item)}
-                      disabled={item.share_quantity === 0 || timeLeft === "Ended"}
+                      disabled={item.percent_available === 0 || timeLeft === "Ended"}
                       className="flex-1 bg-accent-blue py-2.5 rounded-xl text-xs font-bold hover:bg-blue-600 transition-all active:scale-95 disabled:opacity-50"
                     >
                       Buy
@@ -216,7 +216,7 @@ export default function Marketplace() {
         })}
       </div>
       {selectedAuction && (
-        <BuySharesModal
+        <BuyOwnershipModal
           auction={selectedAuction}
           onClose={() => setSelectedAuction(null)}
           onSuccess={fetchAuctions}
