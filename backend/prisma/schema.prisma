@@ -16,7 +16,9 @@ model User {
   user_id         String   @id @default(uuid()) @db.Uuid
   username        String   @unique @db.VarChar(50)
   email           String   @unique @db.VarChar(255)
+  display_name    String?  @db.VarChar(100)
   description     String?  @db.Text
+  website         String?  @db.VarChar(255)
   hashed_password String
   joined_at       DateTime @default(now())
 
