@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router";
 import { getNftById } from "../api/nfts";
+import { getOwnershipForNft } from "../api/ownership";
 import { ArrowLeft, X } from "lucide-react";
 import CreateAuctionModal from "../components/CreateAuctionModal";
 
@@ -12,20 +13,23 @@ export default function NftDetail() {
   const [loading, setLoading] = useState(true);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [auctionOpen, setAuctionOpen] = useState(false);
+  const [ownershipPercent, setOwnershipPercent] = useState(0);
 
   useEffect(() => {
 
-    const fetchNft = async () => {
+    const fetchData = async () => {
 
       try {
 
-        const res = await getNftById(id as string);
+        const nftRes = await getNftById(id as string);
+        setNft(nftRes.data.nft);
 
-        setNft(res.data.nft);
+        const ownerRes = await getOwnershipForNft(id as string);
+        setOwnershipPercent(ownerRes.data.percent_owned);
 
-      } catch {
+      } catch (err) {
 
-        console.error("NFT not found");
+        console.error(err);
 
       } finally {
 
@@ -35,7 +39,7 @@ export default function NftDetail() {
 
     };
 
-    if (id) fetchNft();
+    if (id) fetchData();
 
   }, [id]);
 
@@ -146,6 +150,7 @@ export default function NftDetail() {
       {auctionOpen && (
         <CreateAuctionModal
           nft={nft}
+          ownership={ownershipPercent}
           onClose={() => setAuctionOpen(false)}
           onSuccess={() => {
             setAuctionOpen(false);

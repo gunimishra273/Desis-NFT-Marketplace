@@ -4,26 +4,28 @@ import { createAuction } from "../api/auction";
 
 interface Props {
   nft: any;
+  ownership: number;
   onClose: () => void;
   onSuccess: () => void;
 }
 
-export default function CreateAuctionModal({ nft, onClose, onSuccess }: Props) {
+export default function CreateAuctionModal({ nft,ownership, onClose, onSuccess }: Props) {
 
-  const [percent, setPercent] = useState("");
+  const [sellPercent, setSellPercent] = useState(10);
   const [startPrice, setStartPrice] = useState("");
   const [minPrice, setMinPrice] = useState("");
   const [endTime, setEndTime] = useState("");
   const [loading, setLoading] = useState(false);
+  const actualPercent = (sellPercent / 100) * ownership;
+  const percentValue = actualPercent;
 
   const handleCreate = async () => {
 
-    const percentValue = Number(percent);
     const startValue = Number(startPrice);
     const minValue = Number(minPrice);
 
-    if (!percentValue || percentValue <= 0) {
-      toast.error("Enter valid ownership percentage");
+    if (actualPercent <= 0) {
+      toast.error("Invalid percentage selected");
       return;
     }
 
@@ -34,6 +36,11 @@ export default function CreateAuctionModal({ nft, onClose, onSuccess }: Props) {
 
     if (!endTime) {
       toast.error("Select auction end time");
+      return;
+    }
+
+    if (minValue && minValue > startValue) {
+      toast.error("Minimum price cannot exceed start price");
       return;
     }
 
@@ -78,17 +85,34 @@ export default function CreateAuctionModal({ nft, onClose, onSuccess }: Props) {
           Create Auction
         </h2>
 
+        <p className="text-xs text-text-dim">
+          Your Ownership: <span className="text-white">{ownership}%</span>
+        </p>
+
         {/* Percent input */}
 
-        <input
-          type="number"
-          placeholder="Ownership % to sell"
-          value={percent}
-          step="0.01"
-          min="0.01"
-          onChange={(e) => setPercent(e.target.value)}
-          className="w-full bg-black border border-border-gray rounded-lg p-3"
-        />
+        <div className="space-y-2">
+
+          <label className="text-sm text-text-dim">
+            Sell {sellPercent}% of your ownership
+          </label>
+
+          <input
+            type="range"
+            min="1"
+            max="100"
+            value={sellPercent}
+            onChange={(e) => setSellPercent(Number(e.target.value))}
+            className="w-full accent-blue"
+          />
+
+          <p className="text-xs text-text-dim">
+            You will sell <span className="text-white font-semibold">
+              {actualPercent.toFixed(2)}%
+            </span> of the NFT
+          </p>
+
+        </div>
 
         {/* Start price */}
 
