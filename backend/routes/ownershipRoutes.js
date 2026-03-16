@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 
-const { getMyOwnerships } = require("../controllers/ownershipController");
+const { getMyOwnerships, getOwnershipForNft } = require("../controllers/ownershipController");
 const { protect } = require('../middleware/authMiddleware');
 
 /**
@@ -53,5 +53,42 @@ const { protect } = require('../middleware/authMiddleware');
  */
 
 router.get("/my", protect, getMyOwnerships);
+
+/**
+ * @swagger
+ * /api/ownership/{nftId}:
+ *   get:
+ *     summary: Get ownership percentage of the logged-in user for a specific NFT
+ *     tags: [Ownership]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: nftId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: NFT ID
+ *         example: "d9b8b3f5-2d6e-4c76-8c13-abcdefabcdef"
+ *     responses:
+ *       200:
+ *         description: Ownership percentage for this NFT
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 percent_owned:
+ *                   type: number
+ *                   example: 25
+ *       401:
+ *         description: Unauthorized
+ *       404:
+ *         description: NFT not owned by user
+ *       500:
+ *         description: Server error
+ */
+
+router.get("/:nftId", protect, getOwnershipForNft);
 
 module.exports = router;
