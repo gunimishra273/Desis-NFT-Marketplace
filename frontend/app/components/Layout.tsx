@@ -13,6 +13,7 @@ export default function AppLayout() {
     { name: "Marketplace", path: "/marketplace" },
     { name: "Mint", path: "/mint" },
     { name: "Portfolio", path: "/portfolio" },
+    { name: "My Auctions", path: "/my-auctions" },
   ];
 
   if (location.pathname === "/auth") return <Outlet context={{ user }} />;
