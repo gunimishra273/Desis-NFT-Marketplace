@@ -137,27 +137,6 @@ export default function MyAuctions() {
 
                 <div className="text-sm text-text-dim space-y-1">
 
-                  {/* <div className="flex justify-between">
-                    <span>Percent Selling</span>
-                    <span className="text-white">
-                      {auction.initial_percent}%
-                    </span>
-                  </div>
-
-                  <div className="flex justify-between">
-                    <span>Percent Sold</span>
-                    <span className="text-white">
-                      {auction.initial_percent - auction.percent_available}%
-                    </span>
-                  </div> */}
-
-                  {/* <div className="w-full bg-gray-700 h-2 rounded">
-                    <div
-                        className="bg-green-500 h-2 rounded"
-                        style={{ width: `${soldPercent}%` }}
-                    />
-                   </div> */}
-
                    <div className="text-xs text-text-dim flex justify-between mb-1">
                     <span>Sold</span>
                     <span>
