@@ -23,6 +23,13 @@ export default function CreateAuctionModal({ nft,ownership, onClose, onSuccess }
 
     const startValue = Number(startPrice);
     const minValue = Number(minPrice);
+    const selectedEndTime = new Date(endTime);
+    const now = new Date();
+
+    if (selectedEndTime <= now) {
+      toast.error("Auction end time must be in the future");
+      return;
+    }
 
     if (actualPercent <= 0) {
       toast.error("Invalid percentage selected");
