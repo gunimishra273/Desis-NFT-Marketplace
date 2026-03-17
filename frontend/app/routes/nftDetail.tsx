@@ -65,22 +65,20 @@ export default function NftDetail() {
         to="/"
         className="flex items-center gap-2 text-sm text-text-dim mb-6 hover:text-white"
       >
-        <ArrowLeft size={16}/>
+        <ArrowLeft size={16} />
         Back
       </Link>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
 
         {/* IMAGE */}
-        <div className="rounded-2xl overflow-hidden border border-border-gray">
-
+        <div className="w-full max-w-[420px] aspect-square overflow-hidden rounded-2xl cursor-pointer">
           <img
             src={nft.media_url}
             alt={nft.name}
-            className="w-full h-full object-cover cursor-pointer"
             onClick={() => setPreviewOpen(true)}
+            className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
           />
-
         </div>
 
         {/* DETAILS */}
@@ -111,6 +109,48 @@ export default function NftDetail() {
             </div>
 
           </div>
+          {/* OWNERSHIP DISTRIBUTION */}
+          {nft.ownerships && nft.ownerships.length > 0 && (
+            <div className="mt-6 bg-card-bg border border-border-gray rounded-2xl p-6">
+
+              <h2 className="text-lg font-semibold mb-4">
+                Ownership Distribution
+              </h2>
+
+              <div className="space-y-4">
+
+                {nft.ownerships.map((owner: any, i: number) => {
+
+                  const percent = Number(owner.percent_owned);
+
+                  return (
+                    <div key={i}>
+
+                      <div className="flex justify-between text-sm mb-1">
+                        <span className="font-medium">
+                          {owner.user?.username || "Unknown"}
+                        </span>
+
+                        <span className="text-accent-blue font-semibold">
+                          {percent.toFixed(2)}%
+                        </span>
+                      </div>
+
+                      <div className="w-full bg-black/30 rounded-full h-2">
+                        <div
+                          className="bg-accent-blue h-2 rounded-full"
+                          style={{ width: `${percent}%` }}
+                        />
+                      </div>
+
+                    </div>
+                  );
+
+                })}
+
+              </div>
+            </div>
+          )}
 
           {/* AUCTION BUTTON (placeholder) */}
           <button
@@ -133,7 +173,7 @@ export default function NftDetail() {
               onClick={() => setPreviewOpen(false)}
               className="absolute top-3 right-3 bg-black/60 p-2 rounded-full"
             >
-              <X size={20}/>
+              <X size={20} />
             </button>
 
             <img

@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { Upload, XCircle } from "lucide-react";
 import api from "../api/axios";
+import { toast } from "react-hot-toast";
 
 export default function Mint() {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   const onFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -28,39 +30,49 @@ export default function Mint() {
   };
 
   const onSubmit = async () => {
-  if (!name.trim()) {
-    return alert("NFT name is required");
-  }
 
-  if (!selectedFile) {
-    return alert("Please upload an image");
-  }
-
-  const form = new FormData();
-  form.append("name", name.trim());
-  form.append("description", description.trim());
-  form.append("image", selectedFile);
-
-  setSubmitting(true);
-
-  try {
-    const res = await api.post("/nfts", form);
-
-    alert("NFT Minted Successfully!");
-    window.location.href = "/";
-
-  } catch (err: any) {
-    console.error(err);
-
-    if (err?.response?.data?.error) {
-      alert(err.response.data.error);
-    } else {
-      alert("Mint failed");
+    if (!name.trim()) {
+      return toast.error("NFT name is required");
     }
-  } finally {
-    setSubmitting(false);
-  }
-};
+
+    if (!selectedFile) {
+      return toast.error("Please upload an image");
+    }
+
+    const form = new FormData();
+    form.append("name", name.trim());
+    form.append("description", description.trim());
+    form.append("image", selectedFile);
+
+    setSubmitting(true);
+
+    const toastId = toast.loading("Minting your NFT...");
+
+    try {
+
+      await api.post("/nfts", form);
+
+      toast.success("NFT minted successfully!", { id: toastId });
+
+      setTimeout(() => {
+        window.location.href = "/";
+      }, 1000);
+
+    } catch (err: any) {
+
+      console.error(err);
+
+      toast.error(
+        err?.response?.data?.error || "Minting failed",
+        { id: toastId }
+      );
+
+    } finally {
+
+      setSubmitting(false);
+
+    }
+  };
   return (
     <div className="p-8 max-w-3xl">
       <h1 className="text-2xl font-bold mb-8 italic">Mint NFT</h1>
@@ -120,7 +132,8 @@ export default function Mint() {
                 <img
                   src={preview}
                   alt="preview"
-                  className="w-full h-48 object-cover rounded-lg"
+                  onClick={() => setPreviewOpen(true)}
+                  className="w-full h-48 object-cover rounded-lg cursor-pointer hover:opacity-90"
                 />
                 <button
                   type="button"
@@ -130,6 +143,7 @@ export default function Mint() {
                   <XCircle size={18} />
                 </button>
               </div>
+
             )}
 
           </div>
@@ -145,6 +159,32 @@ export default function Mint() {
         </button>
 
       </div>
+            {/*Full image preview modal */}
+      {previewOpen && preview && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80">
+
+          <div className="relative max-w-4xl w-full p-4">
+
+            {/* Close Button */}
+            <button
+              onClick={() => setPreviewOpen(false)}
+              className="absolute top-4 right-4 bg-black/70 p-2 rounded-full"
+            >
+              <XCircle size={22} />
+            </button>
+
+            {/* Full Image */}
+            <img
+              src={preview}
+              alt="Full Preview"
+              className="w-full max-h-[80vh] object-contain rounded-lg"
+            />
+
+          </div>
+
+        </div>
+      )}
     </div>
+
   );
 }

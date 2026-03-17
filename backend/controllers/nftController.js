@@ -170,7 +170,7 @@ async function getNftById(req, res) {
 
 /**
  * GET /api/nfts/me
- * NFTs owned by logged in user
+ * NFTs created by logged in user
  */
 async function getUserNfts(req, res) {
 
@@ -184,19 +184,26 @@ async function getUserNfts(req, res) {
       });
     }
 
-    const ownerships = await prisma.ownership.findMany({
+    const nfts = await prisma.nft.findMany({
       where: {
-        user_id: userId
+        creator_id: userId
       },
       include: {
-        nft: true
+        ownerships: {
+          include: {
+            user: {
+              select: {
+                user_id: true,
+                username: true
+              }
+            }
+          }
+        }
+      },
+      orderBy: {
+        created_at: "desc"
       }
     });
-
-    const nfts = ownerships.map(o => ({
-      ...o.nft,
-      percent_owned: o.percent_owned
-    }));
 
     res.json({ nfts });
 
