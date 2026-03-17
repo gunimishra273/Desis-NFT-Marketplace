@@ -1,5 +1,6 @@
 import { Clock } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Link } from "react-router";
 import { getActiveAuctions } from "../api/auction";
 import BuyOwnershipModal from "../components/BuyOwnershipModal";
 
@@ -134,13 +135,17 @@ export default function Marketplace() {
 
               <div className="aspect-video bg-gray-800 relative">
 
-                {/* ADDED NFT IMAGE */}
-                {item.nft?.media_url && (
+                <Link to={`/nft/${item.nft?.nft_id}`}>
+
                   <img
-                    src={item.nft.media_url}
-                    className="w-full h-full object-cover"
+                    src={item.nft?.media_url}
+                    alt={item.nft?.name}
+                    className="w-full h-full object-cover cursor-pointer select-none"
+                    draggable={false}
+                    onContextMenu={(e) => e.preventDefault()}
                   />
-                )}
+
+                </Link>
 
                 <div className="absolute top-3 left-3 bg-black/60 backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-bold flex items-center gap-2">
                   <Clock size={12} className="text-accent-blue" />
