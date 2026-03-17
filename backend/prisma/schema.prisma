@@ -92,17 +92,18 @@ model Auction {
 }
 
 model Buyout {
-  buyout_id    String    @id @default(uuid()) @db.Uuid
-  nft_id       String?   @db.Uuid
-  seller_id    String?   @db.Uuid
+  buyout_id    String   @id @default(uuid()) @db.Uuid
+  nft_id       String   @db.Uuid
+  buyer_id     String   @db.Uuid
   price        Decimal
-  status       String    @default("active")
-  created_at   DateTime  @default(now())
-  completed_at DateTime?
+  premium      Decimal
+  status       String   @default("PENDING")
+  created_at   DateTime @default(now())
 
-  nft          Nft?          @relation(fields: [nft_id], references: [nft_id])
-  seller       User?         @relation(fields: [seller_id], references: [user_id])
-  transactions Transaction[]
+  nft   Nft  @relation(fields: [nft_id], references: [nft_id])
+  buyer User @relation(fields: [buyer_id], references: [user_id])
+
+  transactions Transaction[]   // ✅ ADD THIS LINE
 }
 
 model Transaction {
