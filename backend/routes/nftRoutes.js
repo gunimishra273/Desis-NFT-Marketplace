@@ -30,7 +30,7 @@ router.get('/', getAllNfts);
  * @openapi
  * /api/nfts/me:
  *   get:
- *     summary: Get NFTs owned by logged-in user
+ *     summary: Get NFTs created by logged-in user
  *     tags: [NFTs]
  *     security:
  *       - cookieAuth: []

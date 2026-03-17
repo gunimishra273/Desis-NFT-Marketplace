@@ -35,8 +35,8 @@ export default function Dashboard() {
   const stats = [
     { title: "Wallet Balance", value: `${Math.round(balance).toLocaleString()}`, icon: <Wallet size={20} className="text-blue-500" /> },
     { title: "Portfolio Value", value: "18,920", icon: <PieChart size={20} className="text-blue-400" />, trend: "+12%" },
-    { title: "Active Assets", value: `${myNfts.length}`, icon: <Activity size={20} className="text-purple-500" /> },
-    { title: "NFT Investments", value: `${myShares.length}` , icon: <Layers size={20} className="text-orange-500" /> },
+    { title: "Active Assets", value: `${myShares.length}`, icon: <Activity size={20} className="text-purple-500" /> },
+    { title: "NFT Investments", value: `${myShares.length}`, icon: <Layers size={20} className="text-orange-500" /> },
   ];
 
   const handleLogout = async () => {
@@ -138,7 +138,7 @@ export default function Dashboard() {
                   <img
                     src={nft.media_url}
                     alt={nft.name}
-                    className="aspect-square w-full object-cover rounded-lg mb-3"
+                    className="aspect-square w-full object-cover rounded-lg mb-3 group-hover:scale-105 transition-transform"
                   />
 
                   <div className="flex justify-between items-center px-1">
@@ -180,50 +180,50 @@ export default function Dashboard() {
 
               myShares.map((share, index) => {
 
-              return (
+                return (
 
-                <div
-                  key={share.id || index}
-                  onClick={() => navigate(`/nft/${share.nft_id}`)}
-                  className="flex justify-between items-center bg-black/20 p-4 rounded-xl border border-border-gray hover:border-accent-blue/50 transition-colors"
-                >
+                  <div
+                    key={share.id || index}
+                    onClick={() => navigate(`/nft/${share.nft_id}`)}
+                    className="flex justify-between items-center bg-black/20 p-4 rounded-xl border border-border-gray hover:border-accent-blue/50 transition-colors"
+                  >
 
-                  {/* LEFT SECTION */}
-                  <div className="flex items-center gap-4">
+                    {/* LEFT SECTION */}
+                    <div className="flex items-center gap-4">
 
-                    <img
-                      src={share.nft.media_url}
-                      alt={share.nft.name}
-                      className="w-10 h-10 rounded-lg object-cover"
-                    />
+                      <img
+                        src={share.nft.media_url}
+                        alt={share.nft.name}
+                        className="w-10 h-10 rounded-lg object-cover"
+                      />
 
-                    <div>
-                      <h4 className="text-sm font-bold">
-                        {share.nft.name}
-                      </h4>
+                      <div>
+                        <h4 className="text-sm font-bold">
+                          {share.nft.name}
+                        </h4>
+                      </div>
+
+                    </div>
+
+                    {/* RIGHT SECTION */}
+                    <div className="text-right">
+
+                      <p className="text-sm font-semibold">
+                        {Number(share.percent_owned).toFixed(2)}% Owned
+                      </p>
+
+                      <p className="text-[10px] text-text-dim uppercase tracking-wider">
+                        Ownership Stake
+                      </p>
+
                     </div>
 
                   </div>
 
-                  {/* RIGHT SECTION */}
-                  <div className="text-right">
+                )
 
-                    <p className="text-sm font-semibold">
-                      {Number(share.percent_owned).toFixed(2)}% Owned
-                    </p>
-
-                    <p className="text-[10px] text-text-dim uppercase tracking-wider">
-                      Ownership Stake
-                    </p>
-
-                  </div>
-
-                </div>
-
-              )
-
-            })
-          )}
+              })
+            )}
 
           </div>
 
