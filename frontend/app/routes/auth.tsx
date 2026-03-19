@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Eye, EyeOff, Lock, Mail, User, ShieldCheck } from "lucide-react";
 import { toast, Toaster } from "react-hot-toast";
 import { useNavigate } from "react-router";
-import { registerUser, loginUser } from "~/api/auth";
+import { registerUser, loginUser, getMe } from "../api/auth";
 
 export default function Auth() {
   const [isLogin, setIsLogin] = useState(true);
@@ -31,9 +31,27 @@ export default function Auth() {
     try {
       if (isLogin) {
         await loginUser({ username: formData.username || formData.email, password: formData.password });
-        toast.success("Welcome back!", { id: toastId });
-        setFormData({ email: '', username: '', password: '' }); // <-- Clear here
-        navigate("/"); // Redirect to dashboard
+        // Fetch profile after login
+        const meRes = await getMe();
+        const user = meRes.data;
+
+        const isProfileIncomplete =
+          !user.display_name ||
+          !user.description ||
+          !user.website;
+
+        if (isProfileIncomplete) {
+          toast.success("Welcome back!", { id: toastId });
+
+          setTimeout(() => {
+            toast("Complete your profile");
+            navigate("/profile"); // redirect
+          }, 800);
+
+        } else {
+          toast.success("Welcome back!", { id: toastId });
+          navigate("/");
+        }
       } else {
         await registerUser(formData);
         toast.success("Account created! You can now login.", { id: toastId });
