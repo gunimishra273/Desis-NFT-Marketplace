@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Wallet, PieChart, Activity, Layers, LogOut } from "lucide-react";
+import { Wallet, PieChart, Activity, Layers, LogOut, User } from "lucide-react";
 import { useOutletContext, Link } from "react-router";
 import { logoutUser } from "../api/auth";
 import { getMyNfts } from "../api/nfts";
@@ -69,11 +69,19 @@ export default function Dashboard() {
         </div>
 
         <div className="flex items-center gap-3">
-
           <div className="bg-card-bg border border-border-gray px-4 py-2 rounded-lg text-sm font-medium">
             Wallet: {balance.toLocaleString()}
           </div>
+          {/* PROFILE BUTTON */}
+          <Link
+            to="/profile"
+            className="w-10 h-10 flex items-center justify-center rounded-full bg-card-bg border border-border-gray hover:border-accent-blue transition"
+            title="Profile"
+          >
+            <User size={18} />
+          </Link>
 
+          {/* LOGOUT BUTTON */}
           <button
             onClick={handleLogout}
             className="p-2 rounded-lg border border-border-gray bg-card-bg hover:bg-red-500/10 hover:text-red-500 transition-colors"
@@ -81,7 +89,6 @@ export default function Dashboard() {
           >
             <LogOut size={18} />
           </button>
-
         </div>
       </div>
 

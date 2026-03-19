@@ -95,6 +95,9 @@ const getMe = async (req, res) => {
         username: true,
         email: true,
         joined_at: true,
+        display_name: true,
+        description: true,
+        website: true,
         wallet: {
           select: {
             balance: true
@@ -119,9 +122,57 @@ const logout = (req, res) => {
   res.json({ message: "Logged out successfully" });
 };
 
+/**
+ * PUT /api/auth/me
+ * Update user profile (display_name, description, website)
+ */
+const updateProfile = async (req, res) => {
+  try {
+
+    const userId = req.user.id;
+    const { display_name, description, website } = req.body;
+
+    const updatedUser = await prisma.user.update({
+      where: { user_id: userId },
+      data: {
+        display_name: display_name || null,
+        description: description || null,
+        website: website || null
+      },
+      select: {
+        username: true,
+        email: true,
+        display_name: true,
+        description: true,
+        website: true,
+        joined_at: true,
+        wallet: {
+          select: { balance: true }
+        }
+      }
+    });
+
+    res.json({
+      message: "Profile updated successfully",
+      user: updatedUser
+    });
+
+  } catch (error) {
+
+    console.error(error);
+
+    res.status(500).json({
+      message: "Failed to update profile",
+      error: error.message
+    });
+
+  }
+};
+
 module.exports = {
   register,
   login,
   getMe,
-  logout
+  logout,
+  updateProfile
 };
