@@ -16,6 +16,9 @@ export default [
             route("portfolio", "routes/portfolio.tsx"),
             route("nft/:id", "routes/nftDetail.tsx"),
             route("my-auctions", "routes/myAuctions.tsx"),
+            route("nft/:id/buyouts", "routes/buyouts.tsx"),
+            route("buyout/:id", "routes/buyoutStatus.tsx"),
+            route("dashboard/buyouts", "routes/dashboardBuyouts.tsx"),
 
         ])
     ]),

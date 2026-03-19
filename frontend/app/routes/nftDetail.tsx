@@ -4,6 +4,7 @@ import { getNftById } from "../api/nfts";
 import { getOwnershipForNft } from "../api/ownership";
 import { ArrowLeft, X } from "lucide-react";
 import CreateAuctionModal from "../components/CreateAuctionModal";
+import CreateBuyoutModal from "../components/buyout/CreateBuyoutModal";
 
 export default function NftDetail() {
 
@@ -13,6 +14,7 @@ export default function NftDetail() {
   const [loading, setLoading] = useState(true);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [auctionOpen, setAuctionOpen] = useState(false);
+  const [buyoutOpen, setBuyoutOpen] = useState(false);
   const [ownershipPercent, setOwnershipPercent] = useState(0);
 
   useEffect(() => {
@@ -160,6 +162,32 @@ export default function NftDetail() {
             Create Auction
           </button>
 
+        <div className="mt-6 border border-border-gray rounded-xl p-4">
+
+          <h2 className="text-lg font-semibold mb-2">
+            Buyout
+          </h2>
+
+          <div className="flex gap-3">
+
+            <button
+              onClick={() => setBuyoutOpen(true)}
+              className="border px-4 py-2 rounded"
+            >
+              Propose Buyout
+            </button>
+
+            <Link
+              to={`/nft/${id}/buyouts`}
+              className="border px-4 py-2 rounded"
+            >
+              View Proposals
+            </Link>
+
+          </div>
+
+        </div>
+
         </div>
       </div>
 
@@ -195,6 +223,13 @@ export default function NftDetail() {
           onSuccess={() => {
             setAuctionOpen(false);
           }}
+        />
+      )}
+
+      {buyoutOpen && (
+        <CreateBuyoutModal
+          nftId={id}
+          onClose={() => setBuyoutOpen(false)}
         />
       )}
 
